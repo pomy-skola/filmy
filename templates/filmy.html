@@ -11,14 +11,15 @@
     <!-- formulář pro vyhledávání, filtrování a řazení -->
     <form action="{{ url_for('get_filmy') }}">
         <label for="hledat">Vyhledávání:</label>
-        <input type="text" id="hledat" name="hledat">
+        <input type="text" id="hledat" name="hledat" value="{{ hledat }}">
         <select name="zanr">
             <option value="">Všechny žánry</option>
             {% for zanr in zanry %}
-            <option value="{{ zanr }}">{{ zanr }}</option>
+            <option value="{{ zanr }}" {% if zanr == vybrany_zanr %}selected{% endif %}>{{ zanr }}</option>
             {% endfor %}
         </select>
         <button type="submit">Hledat</button>
+        <a href="{{ url_for('get_filmy') }}">Reset</a>
     </form>
 
     <br/>
