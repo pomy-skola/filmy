@@ -12,6 +12,12 @@
     <form action="{{ url_for('get_filmy') }}">
         <label for="hledat">Vyhledávání:</label>
         <input type="text" id="hledat" name="hledat">
+        <select name="zanr">
+            <option value="">Všechny žánry</option>
+            {% for zanr in zanry %}
+            <option value="{{ zanr }}">{{ zanr }}</option>
+            {% endfor %}
+        </select>
         <button type="submit">Hledat</button>
     </form>
 
