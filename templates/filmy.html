@@ -3,59 +3,363 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Filmy</title>
+    <meta name="theme-color" content="#10141d">
+    <title>Filmy | Filmový katalog</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --page: #10141d;
+            --surface: #191f2b;
+            --surface-raised: #202837;
+            --border: #303949;
+            --text: #f3f5f8;
+            --muted: #9aa5b5;
+            --accent: #f2b75b;
+            --accent-hover: #ffc971;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(ellipse at 50% -20%, rgba(87, 105, 139, 0.2), transparent 55%),
+                var(--page);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.5;
+        }
+
+        .page {
+            width: min(100% - 40px, 1120px);
+            margin: 0 auto;
+            padding: 72px 0 88px;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--accent);
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.4rem, 6vw, 4rem);
+            letter-spacing: -0.055em;
+            line-height: 1.05;
+        }
+
+        .intro {
+            max-width: 560px;
+            margin: 16px 0 34px;
+            color: var(--muted);
+            font-size: 1.05rem;
+        }
+
+        .filter-panel {
+            margin-bottom: 36px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(32, 40, 55, 0.96), rgba(25, 31, 43, 0.96));
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
+        }
+
+        .filter-heading {
+            margin: 0 0 18px;
+            font-size: 1rem;
+            font-weight: 650;
+        }
+
+        .filter-fields {
+            display: grid;
+            grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(160px, 1fr));
+            gap: 16px;
+            align-items: end;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+        }
+
+        label {
+            color: #c9d0dc;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 46px;
+            padding: 0 13px;
+            border: 1px solid #3a4556;
+            border-radius: 9px;
+            outline: none;
+            background: #141a24;
+            color: var(--text);
+            font: inherit;
+            transition: border-color 150ms ease, box-shadow 150ms ease;
+        }
+
+        input::placeholder {
+            color: #788496;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(242, 183, 91, 0.16);
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .button {
+            min-height: 44px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--accent);
+            color: #21180b;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+            transition: background 150ms ease, transform 150ms ease;
+        }
+
+        .button:hover {
+            transform: translateY(-1px);
+            background: var(--accent-hover);
+        }
+
+        .reset-link {
+            color: #c2cad6;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        .reset-link:hover {
+            color: var(--accent);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .results-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 16px;
+            margin: 0 0 14px;
+        }
+
+        .results-heading h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            letter-spacing: -0.02em;
+        }
+
+        .result-count {
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .table-wrap {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--surface);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 16px 20px;
+        }
+
+        th {
+            background: var(--surface-raised);
+            color: #b6c0cf;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        td {
+            border-top: 1px solid var(--border);
+            color: #dce1e9;
+        }
+
+        tbody tr {
+            transition: background 130ms ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        td:first-child {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .rating {
+            color: var(--accent);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .empty-state {
+            padding: 42px 24px;
+            border: 1px dashed #3a4556;
+            border-radius: 14px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .empty-state strong {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text);
+            font-size: 1.05rem;
+        }
+
+        @media (max-width: 720px) {
+            .page {
+                width: min(100% - 32px, 560px);
+                padding-top: 48px;
+            }
+
+            .filter-fields {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .field:first-child {
+                grid-column: 1 / -1;
+            }
+
+            .table-wrap {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 560px;
+            }
+        }
+
+        @media (max-width: 460px) {
+            .filter-panel {
+                padding: 18px;
+            }
+
+            .filter-fields {
+                grid-template-columns: 1fr;
+            }
+
+            .field:first-child {
+                grid-column: auto;
+            }
+
+            .filter-actions {
+                justify-content: space-between;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>Filmy</h1>
+    <main class="page">
+        <header>
+            <p class="eyebrow">Váš filmový přehled</p>
+            <h1>Filmy</h1>
+            <p class="intro">Objevte svůj další oblíbený film. Vyhledejte, filtrujte a seřaďte si katalog podle sebe.</p>
+        </header>
 
-    <!-- formulář pro vyhledávání, filtrování a řazení -->
-    <form action="{{ url_for('get_filmy') }}">
-        <label for="hledat">Vyhledávání:</label>
-        <input type="text" id="hledat" name="hledat" value="{{ hledat }}">
-        <br>
-        <select name="zanr">
-            <option value="">Všechny žánry</option>
-            {% for zanr in zanry %}
-            <option value="{{ zanr }}" {% if zanr == vybrany_zanr %}selected{% endif %}>{{ zanr }}</option>
-            {% endfor %}
-        </select>
-        <br>
-        <label for="razeni">Řazení:</label>
-        <select name="razeni" id="razeni">
-            <option value="">Výchozí</option>
-            <option value="rok_asc" {% if razeni == 'rok_asc' %}selected{% endif %}>Rok (vzestupně)</option>
-            <option value="rok_desc" {% if razeni == 'rok_desc' %}selected{% endif %}>Rok (sestupně)</option>
-            <option value="hodnoceni_asc" {% if razeni == 'hodnoceni_asc' %}selected{% endif %}>Hodnocení (vzestupně)</option>
-            <option value="hodnoceni_desc" {% if razeni == 'hodnoceni_desc' %}selected{% endif %}>Hodnocení (sestupně)</option>
-        </select>
-        <br>
-        <button type="submit">Hledat</button>
-        <br>
-        <a href="{{ url_for('get_filmy') }}">Reset</a>
-    </form>
+        <form class="filter-panel" action="{{ url_for('get_filmy') }}">
+            <h2 class="filter-heading">Najděte film podle svých preferencí</h2>
+            <div class="filter-fields">
+                <div class="field">
+                    <label for="hledat">Název filmu</label>
+                    <input type="text" id="hledat" name="hledat" value="{{ hledat }}" placeholder="Např. Interstellar">
+                </div>
+                <div class="field">
+                    <label for="zanr">Žánr</label>
+                    <select name="zanr" id="zanr">
+                        <option value="">Všechny žánry</option>
+                        {% for zanr in zanry %}
+                        <option value="{{ zanr }}" {% if zanr == vybrany_zanr %}selected{% endif %}>{{ zanr }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="razeni">Seřadit podle</label>
+                    <select name="razeni" id="razeni">
+                        <option value="">Výchozí pořadí</option>
+                        <option value="rok_asc" {% if razeni == 'rok_asc' %}selected{% endif %}>Rok (vzestupně)</option>
+                        <option value="rok_desc" {% if razeni == 'rok_desc' %}selected{% endif %}>Rok (sestupně)</option>
+                        <option value="hodnoceni_asc" {% if razeni == 'hodnoceni_asc' %}selected{% endif %}>Hodnocení (vzestupně)</option>
+                        <option value="hodnoceni_desc" {% if razeni == 'hodnoceni_desc' %}selected{% endif %}>Hodnocení (sestupně)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="button" type="submit">Zobrazit filmy</button>
+                <a class="reset-link" href="{{ url_for('get_filmy') }}">Vymazat filtry</a>
+            </div>
+        </form>
 
-    <br/>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Název</th>
-                <th>Žánr</th>
-                <th>Rok</th>
-                <th>Hodnocení</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for film in filmy %}
-            <tr>
-                <td>{{ film.nazev }}</td>
-                <td>{{ film.zanr }}</td>
-                <td>{{ film.rok }}</td>
-                <td>{{ film.hodnoceni }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
+        <section aria-labelledby="results-title">
+            <div class="results-heading">
+                <h2 id="results-title">Výsledky</h2>
+                <span class="result-count">{{ filmy|length }} {% if filmy|length == 1 %}film{% elif filmy|length >= 2 and filmy|length <= 4 %}filmy{% else %}filmů{% endif %}</span>
+            </div>
+            {% if filmy %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Název</th>
+                            <th scope="col">Žánr</th>
+                            <th scope="col">Rok</th>
+                            <th scope="col">Hodnocení</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for film in filmy %}
+                        <tr>
+                            <td>{{ film.nazev }}</td>
+                            <td>{{ film.zanr }}</td>
+                            <td>{{ film.rok }}</td>
+                            <td class="rating">{{ film.hodnoceni }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <strong>Žádné filmy jsme nenašli</strong>
+                Zkuste upravit hledaný název nebo změnit vybrané filtry.
+            </div>
+            {% endif %}
+        </section>
+    </main>
 </body>
 </html>
