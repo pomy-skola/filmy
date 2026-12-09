@@ -12,13 +12,25 @@
     <form action="{{ url_for('get_filmy') }}">
         <label for="hledat">Vyhledávání:</label>
         <input type="text" id="hledat" name="hledat" value="{{ hledat }}">
+        <br>
         <select name="zanr">
             <option value="">Všechny žánry</option>
             {% for zanr in zanry %}
             <option value="{{ zanr }}" {% if zanr == vybrany_zanr %}selected{% endif %}>{{ zanr }}</option>
             {% endfor %}
         </select>
+        <br>
+        <label for="razeni">Řazení:</label>
+        <select name="razeni" id="razeni">
+            <option value="">Výchozí</option>
+            <option value="rok_asc" {% if razeni == 'rok_asc' %}selected{% endif %}>Rok (vzestupně)</option>
+            <option value="rok_desc" {% if razeni == 'rok_desc' %}selected{% endif %}>Rok (sestupně)</option>
+            <option value="hodnoceni_asc" {% if razeni == 'hodnoceni_asc' %}selected{% endif %}>Hodnocení (vzestupně)</option>
+            <option value="hodnoceni_desc" {% if razeni == 'hodnoceni_desc' %}selected{% endif %}>Hodnocení (sestupně)</option>
+        </select>
+        <br>
         <button type="submit">Hledat</button>
+        <br>
         <a href="{{ url_for('get_filmy') }}">Reset</a>
     </form>
 
